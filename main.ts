@@ -1,5 +1,8 @@
-// Boost X Daily 2 Dec 2026 — validates POSTS.json and copies it to /output.
-// Node 22, standard library only. Output is deterministic.
+// Boost X Daily 2 Dec 2026.
+// Reads POSTS.json from the repo root, checks every entry is a non-empty
+// string holding a valid X post URL, rejects duplicates, then copies the
+// file to /output and prints each URL. Node 22, standard library only.
+// Output is deterministic: same bytes on every run.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,7 +20,10 @@ if (posts.length < 1 || posts.length > 4) {
 const re = /^https:\/\/(www\.|mobile\.)?x\.com\/[A-Za-z0-9_]+\/status\/[0-9]+$/;
 const seen = new Set();
 for (const item of posts) {
-  if (typeof item !== "string" || !re.test(item)) {
+  if (typeof item !== "string" || item.length === 0) {
+    throw new Error(`post entry must be a non-empty string: ${item}`);
+  }
+  if (!re.test(item)) {
     throw new Error(`not an X post URL: ${item}`);
   }
   if (seen.has(item)) throw new Error(`duplicate post URL: ${item}`);
